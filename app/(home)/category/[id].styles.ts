@@ -122,6 +122,14 @@ export const makeStyles = (colors: ThemeColors) => StyleSheet.create({
         marginBottom: spacing.sm,
     },
 
+    sectionHint: {
+        fontFamily: fonts.regular,
+        fontSize: fontSize.xs,
+        color: colors.textMuted,
+        marginTop: -spacing.xs,
+        marginBottom: spacing.sm,
+    },
+
     // ── EXPENSE ROW ──
     expenseRow: {
         flexDirection: 'row',

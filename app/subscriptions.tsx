@@ -16,7 +16,7 @@ import {makeStyles} from './subscriptions.styles';
 import {Subscription} from '@/domain/entities/Budget';
 import {formatCurrency} from '@/utils/currency';
 import {getSubscriptionsForMonth, ScheduledSubscription} from '@/utils/subscriptionSchedule';
-import {MONTHS} from '@/constants/months';
+import {monthWithDe} from '@/constants/months';
 import {SwipeableSubscriptionRow, SubscriptionRowItem} from '@/components/SwipeableSubscriptionRow';
 import {useTheme} from '@/hooks/useTheme';
 
@@ -218,7 +218,7 @@ export default function SubscriptionsScreen() {
 
             <View style={styles.hero}>
                 <Text style={styles.title}>
-                    Prélèvements de {budget ? MONTHS[budget.month - 1] : 'ce mois'}
+                    Prélèvements {budget ? monthWithDe(budget.month) : 'du mois'}
                 </Text>
             </View>
             <View style={styles.summary}>

@@ -14,7 +14,7 @@ import {makeSubscriptionCardStyles} from './subscription-card.styles';
 import {getSubscriptionsForMonth} from '@/utils/subscriptionSchedule';
 import {Category} from '@/domain/entities/Budget';
 import {useSafeAreaInsets} from "react-native-safe-area-context";
-import {MONTHS} from "@/constants/months";
+import {MONTHS, monthWithDe} from "@/constants/months";
 import {formatCurrency} from '@/utils/currency';
 import QuickActionsMenu from '@/components/QuickActionsMenu';
 import {useTheme} from '@/hooks/useTheme';
@@ -223,7 +223,7 @@ export default function HomeScreen() {
             {!currentMonthBudgetExists && (
                 <View style={styles.createMonthBanner}>
                     <Text style={styles.createMonthText}>
-                        Le budget de {MONTHS[todayMonth - 1].toLowerCase()} n’existe pas encore
+                        Le budget {monthWithDe(todayMonth, true)} n’existe pas encore
                     </Text>
                     <TouchableOpacity
                         style={styles.createMonthButton}

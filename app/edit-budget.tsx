@@ -13,6 +13,7 @@ import {useTheme} from '@/hooks/useTheme';
 import { MONTHS } from '@/constants/months';
 import {makeStyles} from "@/app/edit-budget.styles";
 import {formatCurrency} from '@/utils/currency';
+import {parseAmount, toAmountInput} from '@/utils/amount';
 
 export default function EditBudget() {
 
@@ -25,16 +26,16 @@ export default function EditBudget() {
 
     const budget = budgets.find(b => b.id === activeBudgetId) ?? null;
 
-    const [amount, setAmount] = useState(String(budget?.totalAmount ?? ''));
+    const [amount, setAmount] = useState(budget ? toAmountInput(budget.totalAmount) : '');
 
     const isValid = () => {
-        const amountNum = parseFloat(amount);
+        const amountNum = parseAmount(amount);
         return !isNaN(amountNum) && amountNum > 0;
     };
 
     const handleSave = () => {
         if (!isValid() || !budget) return;
-        updateBudgetAmount(budget.id, parseFloat(amount));
+        updateBudgetAmount(budget.id, parseAmount(amount));
         router.back();
     };
 
@@ -52,7 +53,7 @@ export default function EditBudget() {
                 </Text>
 
                 <Text style={styles.currentLabel}>
-                    Budget actuel : {formatCurrency(budget?.totalAmount ?? 0, {compact: true})}
+                    Budget actuel : {formatCurrency(budget?.totalAmount ?? 0)}
                     {'\n'}Ajuste cette enveloppe si tes revenus ou tes priorités changent ce mois-ci.
                 </Text>
 

@@ -15,6 +15,7 @@ import {MONTHS} from '@/constants/months';
 import {makeStyles} from './add-subscription.styles';
 import StepperInput from '@/components/StepperInput';
 import {Subscription} from '@/domain/entities/Budget';
+import {parseAmount, toAmountInput} from '@/utils/amount';
 
 const frequencies: {value: Subscription['frequency']; label: string}[] = [
     {value: 'monthly', label: 'Mensuel'},
@@ -43,14 +44,14 @@ export default function AddSubscription() {
     const isEditMode = Boolean(existingSubscription);
 
     const [label, setLabel] = useState(existingSubscription?.label ?? '');
-    const [amount, setAmount] = useState(existingSubscription ? String(existingSubscription.amount) : '');
+    const [amount, setAmount] = useState(existingSubscription ? toAmountInput(existingSubscription.amount) : '');
     const [dayOfMonth, setDayOfMonth] = useState(existingSubscription?.dayOfMonth ?? 5);
     const [frequency, setFrequency] = useState<Subscription['frequency']>(existingSubscription?.frequency ?? 'monthly');
     const [startMonth, setStartMonth] = useState(existingSubscription?.startMonth ?? new Date().getMonth() + 1);
     const [startYear] = useState(existingSubscription?.startYear ?? new Date().getFullYear());
 
     const isValid = () => {
-        const amountNum = parseFloat(amount.replace(',', '.'));
+        const amountNum = parseAmount(amount);
         return label.trim().length > 0 && !isNaN(amountNum) && amountNum > 0;
     };
 
@@ -59,7 +60,7 @@ export default function AddSubscription() {
 
         const payload = {
             label: label.trim(),
-            amount: parseFloat(amount.replace(',', '.')),
+            amount: parseAmount(amount),
             dayOfMonth,
             frequency,
             startMonth: !isEditMode && frequency === 'monthly' ? budget.month : startMonth,

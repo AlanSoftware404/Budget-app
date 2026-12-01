@@ -14,16 +14,18 @@ import {
 import { Expense } from '@/domain/entities/Budget';
 import {ThemeColors, spacing, radius, fontSize, fonts} from '@/constants/theme';
 import {useTheme} from '@/hooks/useTheme';
+import {formatCurrency} from '@/utils/currency';
 
 interface Props {
     item: Expense;
     onDelete: (id: string) => void;
+    onPress?: (id: string) => void;
 }
 
 const DELETE_THRESHOLD = -80; // distance en px pour déclencher la suppression
 const DELETE_BTN_WIDTH = 80;
 
-export function SwipeableExpenseRow({ item, onDelete }: Props) {
+export function SwipeableExpenseRow({ item, onDelete, onPress }: Props) {
     const {colors} = useTheme();
     const styles = useMemo(() => makeStyles(colors), [colors]);
 
@@ -92,6 +94,17 @@ export function SwipeableExpenseRow({ item, onDelete }: Props) {
             }
         });
 
+    // Appui simple → ouvre l'édition. Gesture.Race : le premier geste reconnu gagne,
+    // le tap échoue dès que le doigt glisse de plus de 10 px (swipe ou scroll).
+    const handlePress = (id: string) => onPress?.(id);
+    const tapGesture = Gesture.Tap()
+        .maxDistance(10)
+        .onEnd((_event, success) => {
+            if (success) runOnJS(handlePress)(item.id);
+        });
+
+    const gesture = Gesture.Race(panGesture, tapGesture);
+
     // Style animé de la ligne — suit translateX
     const rowStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: translateX.value }],
@@ -113,7 +126,7 @@ export function SwipeableExpenseRow({ item, onDelete }: Props) {
             </View>
 
             {/* GestureDetector intercepte le swipe */}
-            <GestureDetector gesture={panGesture}>
+            <GestureDetector gesture={gesture}>
                 {/* Animated.View pour la ligne — suit le translateX */}
                 <Animated.View style={[styles.row, rowStyle]}>
                     <View style={styles.expenseEmoji}>
@@ -124,7 +137,7 @@ export function SwipeableExpenseRow({ item, onDelete }: Props) {
                         <Text style={styles.expenseDate}>{formattedDate}</Text>
                     </View>
                     <View style={styles.expenseAmountBadge}>
-                        <Text style={styles.expenseAmount}>-{item.amount} €</Text>
+                        <Text style={styles.expenseAmount}>-{formatCurrency(item.amount)}</Text>
                     </View>
                 </Animated.View>
             </GestureDetector>

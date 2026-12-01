@@ -12,6 +12,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useBudgetStore } from '@/store/budgetStore';
 import {useTheme} from '@/hooks/useTheme';
 import {makeStyles} from './add-expense.styles';
+import {isValidAmount, parseAmount, toAmountInput} from '@/utils/amount';
 
 const EMOJIS = [
     '🛒', '🧃', '🥩', '🍕', '☕', '🥗', '🍰', '🥤',
@@ -25,33 +26,52 @@ export default function AddExpense() {
     const {colors} = useTheme();
     const styles = useMemo(() => makeStyles(colors), [colors]);
 
-    // Récupère le categoryId passé en paramètre depuis l'écran détail
-    const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
+    // categoryId : création depuis l'écran détail
+    // expenseId : présent uniquement en mode édition
+    const { categoryId, expenseId } = useLocalSearchParams<{ categoryId?: string; expenseId?: string }>();
 
     const addExpense = useBudgetStore(state => state.addExpense);
-    const getActiveBudget = useBudgetStore(state => state.getActiveBudget);
+    const updateExpense = useBudgetStore(state => state.updateExpense);
+    const budgets = useBudgetStore(state => state.budgets);
+    const activeBudgetId = useBudgetStore(state => state.activeBudgetId);
 
-    const [label, setLabel] = useState('');
-    const [amount, setAmount] = useState('');
-    const [selectedEmoji, setSelectedEmoji] = useState('🛒');
+    const budget = budgets.find(b => b.id === activeBudgetId) ?? null;
+    const existingExpense = useMemo(
+        () => budget?.expenses.find(e => e.id === expenseId) ?? null,
+        [budget, expenseId]
+    );
+    const isEditMode = Boolean(existingExpense);
 
-    const isValid = () => {
-        const amountNum = parseFloat(amount);
-        return label.trim().length > 0 && !isNaN(amountNum) && amountNum > 0;
-    };
+    const [label, setLabel] = useState(existingExpense?.label ?? '');
+    const [amount, setAmount] = useState(existingExpense ? toAmountInput(existingExpense.amount) : '');
+    const [selectedEmoji, setSelectedEmoji] = useState(existingExpense?.emoji ?? '🛒');
 
-    const handleCreate = () => {
-        if (!isValid()) return;
+    // Si l'emoji de la dépense n'est plus dans la grille, on l'ajoute en tête pour qu'il reste sélectionnable
+    const emojis = useMemo(
+        () => (existingExpense && !EMOJIS.includes(existingExpense.emoji) ? [existingExpense.emoji, ...EMOJIS] : EMOJIS),
+        [existingExpense]
+    );
 
-        const budget = getActiveBudget();
-        if (!budget || !categoryId) return;
+    const isValid = () => label.trim().length > 0 && isValidAmount(amount);
 
-        addExpense(budget.id, {
-            categoryId,
-            label: label.trim(),
-            emoji: selectedEmoji,
-            amount: parseFloat(amount),
-        });
+    const handleSubmit = () => {
+        if (!isValid() || !budget) return;
+
+        if (isEditMode && existingExpense) {
+            updateExpense(budget.id, existingExpense.id, {
+                label: label.trim(),
+                emoji: selectedEmoji,
+                amount: parseAmount(amount),
+            });
+        } else {
+            if (!categoryId) return;
+            addExpense(budget.id, {
+                categoryId,
+                label: label.trim(),
+                emoji: selectedEmoji,
+                amount: parseAmount(amount),
+            });
+        }
 
         router.back();
     };
@@ -67,9 +87,11 @@ export default function AddExpense() {
                 contentContainerStyle={styles.scroll}
                 keyboardShouldPersistTaps="handled"
             >
-                <Text style={styles.title}>Nouvelle dépense</Text>
+                <Text style={styles.title}>{isEditMode ? 'Modifier la dépense' : 'Nouvelle dépense'}</Text>
                 <Text style={styles.subtitle}>
-                    Ajoute une dépense à cette catégorie pour garder une vision claire de ce qu’il te reste.
+                    {isEditMode
+                        ? 'Corrige le montant, le libellé ou l’icône de cette dépense.'
+                        : 'Ajoute une dépense à cette catégorie pour garder une vision claire de ce qu’il te reste.'}
                 </Text>
 
                 <View style={styles.sectionCard}>
@@ -107,7 +129,7 @@ export default function AddExpense() {
                     <View style={styles.field}>
                         <Text style={styles.label}>Icône</Text>
                         <View style={styles.emojiGrid}>
-                            {EMOJIS.map(emoji => (
+                            {emojis.map(emoji => (
                                 <TouchableOpacity
                                     key={emoji}
                                     style={[
@@ -126,10 +148,12 @@ export default function AddExpense() {
                 {/* ── BOUTON ── */}
                 <TouchableOpacity
                     style={[styles.button, !isValid() && styles.buttonDisabled]}
-                    onPress={handleCreate}
+                    onPress={handleSubmit}
                     disabled={!isValid()}
                 >
-                    <Text style={styles.buttonText}>Ajouter la dépense</Text>
+                    <Text style={styles.buttonText}>
+                        {isEditMode ? 'Enregistrer les modifications' : 'Ajouter la dépense'}
+                    </Text>
                 </TouchableOpacity>
 
             </ScrollView>

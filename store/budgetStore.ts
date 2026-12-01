@@ -19,6 +19,7 @@ interface BudgetStore {
     deleteBudget: (budgetId: string) => void;
     addCategory: (budgetId: string, category: Omit<Category, 'id'>) => void;
     addExpense: (budgetId: string, expense: Omit<Expense, 'id' | 'date'>) => void;
+    updateExpense: (budgetId: string, expenseId: string, patch: Pick<Expense, 'label' | 'amount' | 'emoji'>) => void;
     deleteExpense: (budgetId: string, expenseId: string) => void;
     deleteCategory: (budgetId: string, categoryId: string) => void;
     updateBudgetAmount: (budgetId: string, totalAmount: number) => void;
@@ -182,6 +183,29 @@ export const useBudgetStore = create<BudgetStore>((set, get) => ({
                             ...b.expenses,
                             {...expense, id: generateId(), date: new Date().toISOString()},
                         ],
+                    }
+                    : b
+            );
+
+            const updatedBudget = updatedBudgets.find(b => b.id === budgetId);
+            if (updatedBudget) budgetRepository.save(updatedBudget);
+
+            return {budgets: updatedBudgets};
+        });
+    },
+
+    updateExpense: (budgetId, expenseId, patch) => {
+        set(state => {
+            const updatedBudgets = state.budgets.map(b =>
+                b.id === budgetId
+                    ? {
+                        ...b,
+                        // On conserve l'id, la catégorie et la date d'origine
+                        expenses: b.expenses.map(e =>
+                            e.id === expenseId
+                                ? {...e, ...patch, label: patch.label.trim()}
+                                : e
+                        ),
                     }
                     : b
             );

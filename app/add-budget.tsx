@@ -15,6 +15,7 @@ import {useTheme} from '@/hooks/useTheme';
 import { MONTHS } from '@/constants/months';
 import StepperInput from '@/components/StepperInput';
 import {makeStyles} from './add-budget.styles';
+import {parseAmount} from '@/utils/amount';
 export default function AddBudgetScreen() {
     const router = useRouter();
     const {colors} = useTheme();
@@ -26,15 +27,15 @@ export default function AddBudgetScreen() {
     const [amount, setAmount] = useState('');
     const [month, setMonth] = useState(now.getMonth() + 1);
     const [year, setYear] = useState(now.getFullYear());
-    const parsedAmount = Number.parseFloat(amount.replace(',', '.'));
+    const parsedAmount = parseAmount(amount);
     const isValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
     const handleSubmit = () => {
         if (!isValid) return;
         const existingBudget = budgets.find(budget => budget.month === month && budget.year === year);
         if (existingBudget) {
             Alert.alert(
-                'Budget deja existant',
-                `Un budget existe deja pour ${MONTHS[month - 1]} ${year}.`,
+                'Budget déjà existant',
+                `Un budget existe déjà pour ${MONTHS[month - 1]} ${year}.`,
                 [
                     { text: 'Annuler', style: 'cancel' },
                     {
@@ -60,7 +61,7 @@ export default function AddBudgetScreen() {
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
                 <Text style={styles.title}>Nouveau budget</Text>
                 <Text style={styles.subtitle}>
-                    Cree une nouvelle enveloppe mensuelle sans quitter ton flux.
+                    Crée une nouvelle enveloppe mensuelle sans quitter ton flux.
                 </Text>
                 <View style={styles.field}>
                     <Text style={styles.label}>Montant total</Text>
@@ -99,7 +100,7 @@ export default function AddBudgetScreen() {
                     disabled={!isValid}
                     onPress={handleSubmit}
                 >
-                    <Text style={styles.buttonText}>Creer le budget</Text>
+                    <Text style={styles.buttonText}>Créer le budget</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.cancelBtn} onPress={() => router.back()}>
                     <Text style={styles.cancelText}>Annuler</Text>

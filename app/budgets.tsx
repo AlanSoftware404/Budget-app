@@ -114,7 +114,7 @@ export default function BudgetsScreen() {
                 <View style={{ width: 58 }} />
             </View>
             <Text style={styles.subtitle}>
-                Ouvre un budget pour consulter l&apos;accueil avec ce mois selectionne.
+                Ouvre un budget pour consulter l&apos;accueil avec ce mois sélectionné.
             </Text>
             <FlatList
                 data={orderedBudgets}
@@ -126,7 +126,7 @@ export default function BudgetsScreen() {
                     <View style={styles.emptyWrap}>
                         <Text style={styles.emptyTitle}>Aucun budget</Text>
                         <Text style={styles.emptyText}>
-                            Cree ton premier budget pour commencer le suivi.
+                            Crée ton premier budget pour commencer le suivi.
                         </Text>
                     </View>
                 }

@@ -13,6 +13,7 @@ import {useTheme} from '@/hooks/useTheme';
 import {Expense} from "@/domain/entities/Budget";
 import {SwipeableExpenseRow} from "@/components/SwipeableExpenseRow";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
+import {formatCurrency} from '@/utils/currency';
 
 const getCategoryColorMap = (colors: ReturnType<typeof useTheme>['colors']): Record<string, { base: string; dim: string }> => ({
     blue: {base: colors.blue, dim: colors.blueDim},
@@ -76,6 +77,10 @@ export default function CategoryDetail() {
             onDelete={(id) => {
                 if (budget) deleteExpense(budget.id, id);
             }}
+            onPress={(expenseId) => router.push({
+                pathname: '/add-expense' as any,
+                params: {expenseId},
+            })}
         />
     );
 
@@ -148,14 +153,14 @@ export default function CategoryDetail() {
                                     <View style={styles.amountItem}>
                                         <Text style={styles.amountLabel}>Budget</Text>
                                         <Text style={styles.amountValue}>
-                                            {category.allocatedAmount} €
+                                            {formatCurrency(category.allocatedAmount)}
                                         </Text>
                                     </View>
                                     <View style={styles.amountDivider}/>
                                     <View style={styles.amountItem}>
                                         <Text style={styles.amountLabel}>Dépensé</Text>
                                         <Text style={[styles.amountValue, {color: colors.danger}]}>
-                                            {totalSpent.toFixed(2)} €
+                                            {formatCurrency(totalSpent)}
                                         </Text>
                                     </View>
                                     <View style={styles.amountDivider}/>
@@ -165,7 +170,7 @@ export default function CategoryDetail() {
                                             styles.amountValue,
                                             {color: isOver ? colors.danger : colors.accent}
                                         ]}>
-                                            {remaining} €
+                                            {formatCurrency(remaining)}
                                         </Text>
                                     </View>
                                 </View>
@@ -185,6 +190,11 @@ export default function CategoryDetail() {
 
                             {/* Titre section dépenses */}
                             <Text style={styles.sectionTitle}>Dépenses</Text>
+                            {expenses.length > 0 && (
+                                <Text style={styles.sectionHint}>
+                                    Appuie sur une dépense pour la modifier, glisse vers la gauche pour la supprimer.
+                                </Text>
+                            )}
 
                         </View>
                     }

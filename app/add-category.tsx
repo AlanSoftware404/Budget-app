@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useBudgetStore } from '@/store/budgetStore';
 import {useTheme} from '@/hooks/useTheme';
 import {makeStyles} from './add-category.styles';
+import {parseAmount} from '@/utils/amount';
 
 // Emojis suggérés
 const EMOJIS = [
@@ -40,7 +41,7 @@ export default function AddCategory() {
     const [selectedColor, setSelectedColor] = useState('blue');
 
     const isValid = () => {
-        const amountNum = parseFloat(amount);
+        const amountNum = parseAmount(amount);
         return name.trim().length > 0 && !isNaN(amountNum) && amountNum > 0;
     };
 
@@ -54,7 +55,7 @@ export default function AddCategory() {
             name: name.trim(),
             emoji: selectedEmoji,
             color: selectedColor,
-            allocatedAmount: parseFloat(amount),
+            allocatedAmount: parseAmount(amount),
         });
 
         router.back(); // ferme le modal et retourne au Home

@@ -1,3 +1,5 @@
+import {roundToCents} from '@/utils/amount';
+
 export const formatCurrency = (
     amount: number,
     options?: {
@@ -7,14 +9,17 @@ export const formatCurrency = (
 ) => {
     const {compact = false, showCurrency = true} = options ?? {};
 
-    const normalizedAmount = Object.is(amount, -0) ? 0 : amount;
-    const formatted = compact
-        ? Math.round(normalizedAmount).toLocaleString('fr-FR')
-        : normalizedAmount.toLocaleString('fr-FR', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        });
+    const rounded = roundToCents(amount);
+    const normalizedAmount = Object.is(rounded, -0) ? 0 : rounded;
+
+    // En mode compact, on masque les décimales uniquement pour les montants ronds
+    // (1 250 €), mais on garde les centimes s'il y en a (1 250,50 €).
+    const fractionDigits = compact && Number.isInteger(normalizedAmount) ? 0 : 2;
+
+    const formatted = normalizedAmount.toLocaleString('fr-FR', {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+    });
 
     return showCurrency ? `${formatted} €` : formatted;
 };
-

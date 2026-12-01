@@ -14,6 +14,7 @@ import {useTheme} from '@/hooks/useTheme';
 import {makeStyles} from './onboarding.styles';
 import StepperInput from "@/components/StepperInput";
 import {MONTHS} from "@/constants/months";
+import {parseAmount} from '@/utils/amount';
 
 export default function Onboarding() {
 
@@ -27,7 +28,7 @@ export default function Onboarding() {
     const [year, setYear] = useState(new Date().getFullYear());
 
     const isValid = () => {
-        const amountNum = parseFloat(amount);
+        const amountNum = parseAmount(amount);
 
         return (
             !isNaN(amountNum) && amountNum > 0
@@ -42,7 +43,7 @@ export default function Onboarding() {
         createBudget(
             month,
             year,
-            parseFloat(amount),
+            parseAmount(amount),
         );
 
         router.replace('/(home)');
